@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Kanji Path — JLPT Kanji Study</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0d1421;--panel:#151f30;--panel2:#1c2940;--text:#f4f6fb;--muted:#9eabc0;--accent:#8cc8ff;--green:#78d6ae;--line:#2a3950}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#0b111c 60%);color:var(--text);font:16px system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:22px max(18px,calc((100vw - 900px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--accent)}.wrap{max-width:900px;margin:auto;padding:22px 16px 50px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.level,button,select{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 14px;font:inherit}.tab.active,.level.active{background:#24405b;border-color:#4779a2;color:white}
+h1{font-size:clamp(25px,5vw,36px);margin:6px 0}h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.levels{display:flex;gap:7px;flex-wrap:wrap}.level{flex:1;min-width:55px;text-align:center;font-weight:700}
+.card{min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 30%,#243954,#151f30 65%);border:1px solid #34465e;border-radius:22px;padding:22px}
+.big{font-size:112px;line-height:1.25;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}.meaning{font-size:21px;font-weight:700;margin:8px}.detail{color:var(--muted);line-height:1.8}
+.actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:16px}.primary{background:#c4e4ff;color:#102033;border:0;font-weight:800}.good{background:#1d463b;border-color:#34745f}.wide{width:100%}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.progress{height:8px;background:#263348;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--green);width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}.tile b{display:block;font-size:28px}.tile small{color:var(--muted)}
+input,select{width:100%;margin:8px 0}.quiz-option{width:100%;margin:6px 0;text-align:left}.hidden{display:none!important}
+canvas{width:100%;height:230px;background:#f7f7f7;border-radius:14px;touch-action:none}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px;line-height:1.6}
+@media(min-width:650px){.study-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.panel{margin:14px 0}}
+</style></head><body>
+<header><div class="brand">KANJI <span>PATH</span></div><div class="muted" id="headerProgress">0 learned</div></header>
+<main class="wrap">
+<section id="home">
+<h1>Your kanji journey.</h1><p class="muted">Focused JLPT kanji study — meanings, readings, review and writing practice.</p>
+<div class="panel"><div class="row"><h2>Choose your level</h2><span class="muted" id="levelCount"></span></div><div class="levels" id="levels"></div></div>
+<div class="panel"><div class="row"><h2>Study progress</h2><b id="progressText">0%</b></div><div class="progress"><i id="progressBar"></i></div><p class="muted" id="progressSub">Start with a kanji card and mark it as learned.</p></div>
+<div class="tabs"><button class="tab active" data-view="study">Study</button><button class="tab" data-view="library">Kanji library</button><button class="tab" data-view="quiz">Quiz</button><button class="tab" data-view="write">Writing pad</button></div>
+</section>
+<section id="studyView">
+<div class="row"><h2 id="studyTitle">N5 · Study</h2><span class="muted" id="cardNumber"></span></div>
+<div class="study-layout"><div class="card"><div class="muted" id="cardLevel">JLPT N5</div><div class="big" id="glyph">日</div><div class="meaning hidden" id="meaning"></div><div class="detail hidden" id="readings"></div><button class="primary" id="reveal">Reveal meaning & readings</button></div>
+<div class="panel"><h2>Study tools</h2><p class="muted">Look at the kanji, try to recall its meaning and readings, then reveal the answer.</p><div class="actions"><button id="known" class="good">✓ I know this</button><button id="unknown">Review again</button></div><div class="actions"><button id="prev">← Previous</button><button id="next">Next →</button></div><p class="muted" id="knownStatus"></p></div></div>
+</section>
+<section id="libraryView" class="hidden"><div class="panel"><div class="row"><h2>Kanji library</h2><span class="muted" id="libraryCount"></span></div><input id="search" placeholder="Search kanji or meaning…"><div class="grid" id="kanjiGrid"></div></div></section>
+<section id="quizView" class="hidden"><div class="panel"><h2>Quick quiz</h2><p class="muted">Choose the correct meaning for the kanji.</p><div class="big" id="quizGlyph">日</div><div id="quizOptions"></div><p id="quizFeedback" class="muted"></p><button class="primary wide" id="newQuiz">New question</button></div></section>
+<section id="writeView" class="hidden"><div class="panel"><h2>Writing practice pad</h2><p class="muted">Try writing the current kanji with your finger. This pad checks neither stroke order nor accuracy yet.</p><div class="big" id="writeGlyph">日</div><canvas id="pad" width="900" height="460"></canvas><div class="actions"><button id="clearPad">Clear</button><button class="primary" id="showTarget">Show target</button></div><p class="muted" id="targetText"></p></div></section>
+<footer>Kanji Path is an independent study tool, not affiliated with the JLPT or Kanji Study. JLPT kanji groupings vary by reference; this starter library is a sample, not a complete official N5–N1 syllabus. Some readings and examples are common readings, not exhaustive.</footer>
+</main>
+<script src="kanji-data.js"></script><script>
+const levels=["N5","N4","N3","N2","N1"];let level="N5",index=0,view="study",revealed=false;
+let progress=JSON.parse(localStorage.getItem("kanjiPathProgress")||"{}");
+const $=id=>document.getElementById(id);const items=()=>KANJI.filter(k=>k.level===level);const current=()=>items()[Math.min(index,items().length-1)];
+function save(){localStorage.setItem("kanjiPathProgress",JSON.stringify(progress));renderProgress()}
+function renderProgress(){let total=KANJI.length,done=Object.keys(progress).filter(k=>progress[k]).length,p=Math.round(done/total*100);$("headerProgress").textContent=done+" learned";$("progressText").textContent=p+"%";$("progressBar").style.width=p+"%";$("progressSub").textContent=done+" of "+total+" sample kanji marked learned."}
+function renderLevels(){$("levels").innerHTML=levels.map(l=>`<button class="level ${l===level?'active':''}" data-level="${l}">${l}</button>`).join("");document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{level=b.dataset.level;index=0;revealed=false;renderLevels();renderCard();if(view==="library")renderLibrary()});$("levelCount").textContent=items().length+" sample kanji"}
+function renderCard(){let k=current();if(!k)return;$("studyTitle").textContent=level+" · Study";$("cardLevel").textContent="JLPT "+level;$("cardNumber").textContent=(index+1)+" / "+items().length;$("glyph").textContent=k.kanji;$("meaning").textContent=k.meaning;$("readings").innerHTML="Onyomi: "+k.onyomi+"<br>Kunyomi: "+k.kunyomi+"<br>Examples: "+k.examples;$("meaning").classList.toggle("hidden",!revealed);$("readings").classList.toggle("hidden",!revealed);$("reveal").classList.toggle("hidden",revealed);$("knownStatus").textContent=progress[k.kanji]?"✓ Marked as learned":"Not marked as learned";$("writeGlyph").textContent=k.kanji}
+$("reveal").onclick=()=>{revealed=true;renderCard()};
+$("known").onclick=()=>{progress[current().kanji]=true;save();index=(index+1)%items().length;revealed=false;renderCard()};
+$("unknown").onclick=()=>{progress[current().kanji]=false;save();index=(index+1)%items().length;revealed=false;renderCard()};
+$("prev").onclick=()=>{index=(index-1+items().length)%items().length;revealed=false;renderCard()};
+$("next").onclick=()=>{index=(index+1)%items().length;revealed=false;renderCard()};
+function renderLibrary(){let q=$("search").value.toLowerCase();let list=items().filter(k=>(k.kanji+k.meaning+k.onyomi+k.kunyomi).toLowerCase().includes(q));$("libraryCount").textContent=list.length+" results";$("kanjiGrid").innerHTML=list.map(k=>`<div class="tile" data-k="${k.kanji}"><b>${k.kanji}</b><small>${k.meaning.split(";")[0]}</small></div>`).join("");document.querySelectorAll("[data-k]").forEach(t=>t.onclick=()=>{index=items().findIndex(k=>k.kanji===t.dataset.k);view="study";showView();revealed=true;renderCard()})}
+$("search").oninput=renderLibrary;
+function newQuiz(){let pool=items(),k=pool[Math.floor(Math.random()*pool.length)],others=pool.filter(x=>x.kanji!==k.kanji).sort(()=>Math.random()-.5).slice(0,3);let opts=[k,...others].sort(()=>Math.random()-.5);$("quizGlyph").textContent=k.kanji;$("quizFeedback").textContent="";$("quizOptions").innerHTML=opts.map(o=>`<button class="quiz-option" data-answer="${o.kanji}">${o.meaning}</button>`).join("");document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{$("quizFeedback").textContent=b.dataset.answer===k.kanji?"Correct! よくできました。":"Not quite. The answer is: "+k.meaning; if(b.dataset.answer===k.kanji){progress[k.kanji]=true;save()}})}
+$("newQuiz").onclick=newQuiz;
+function showView(){["study","library","quiz","write"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===view));if(view==="library")renderLibrary();if(view==="quiz")newQuiz();if(view==="write")$("writeGlyph").textContent=current().kanji}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.view;showView()});
+const canvas=$("pad"),ctx=canvas.getContext("2d");ctx.lineWidth=13;ctx.lineCap="round";ctx.lineJoin="round";let drawing=false;
+function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);let p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+canvas.addEventListener("pointermove",e=>{if(!drawing)return;let p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+canvas.addEventListener("pointerup",()=>drawing=false);canvas.addEventListener("pointercancel",()=>drawing=false);
+$("clearPad").onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+$("showTarget").onclick=()=>{$("targetText").textContent="Target kanji: "+current().kanji};
+renderLevels();renderCard();renderProgress();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>

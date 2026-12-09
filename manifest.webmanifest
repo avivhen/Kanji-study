@@ -1,0 +1,9 @@
+{
+  "name": "Kanji Path — JLPT Kanji Study",
+  "short_name": "Kanji Path",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1421",
+  "theme_color": "#101827",
+  "icons": []
+}
